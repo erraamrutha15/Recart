@@ -3,8 +3,14 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 
+import { clerkMiddleware } from "@clerk/express";
+
 import { env } from "./config/env.js";
+
 import healthRoutes from "./routes/healthRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+import productRoutes from "./routes/productRoutes.js";
+import categoryRoutes from "./routes/categoryRoutes.js";
 
 import {
   notFound,
@@ -14,11 +20,13 @@ import {
 const app = express();
 
 // Security
+
 app.disable("x-powered-by");
 
 app.use(helmet());
 
-// CORS configuration
+// CORS
+
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -27,6 +35,7 @@ app.use(
       }
 
       const error = new Error("Origin not allowed by CORS");
+
       error.statusCode = 403;
 
       return callback(error);
@@ -50,13 +59,16 @@ app.use(
   })
 );
 
-// Request logging
+// Logging
+
 app.use(morgan("dev"));
 
-// Parse JSON requests
+// JSON parser
+
 app.use(express.json({ limit: "1mb" }));
 
 // Root API
+
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -65,11 +77,36 @@ app.get("/", (req, res) => {
   });
 });
 
-// API routes
+// Health APIs
+
 app.use("/api/health", healthRoutes);
 
+// User APIs
+
+app.use(
+  "/api/users",
+
+  clerkMiddleware({
+    publishableKey: env.CLERK_PUBLISHABLE_KEY,
+    secretKey: env.CLERK_SECRET_KEY,
+    authorizedParties: env.ALLOWED_ORIGINS,
+  }),
+
+  userRoutes
+);
+
+// Product APIs
+
+app.use("/api/products", productRoutes);
+
+// Category APIs
+
+app.use("/api/categories", categoryRoutes);
+
 // Error handling
+
 app.use(notFound);
+
 app.use(errorHandler);
 
 export default app;

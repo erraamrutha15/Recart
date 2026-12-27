@@ -5,6 +5,8 @@ dotenv.config();
 const requiredVariables = [
   "FRONTEND_URL",
   "MONGODB_URI",
+  "CLERK_PUBLISHABLE_KEY",
+  "CLERK_SECRET_KEY",
 ];
 
 for (const variable of requiredVariables) {
@@ -28,6 +30,14 @@ const allowedOrigins = process.env.FRONTEND_URL
 export const env = {
   PORT: port,
   NODE_ENV: process.env.NODE_ENV || "development",
+
   ALLOWED_ORIGINS: allowedOrigins,
+
   MONGODB_URI: process.env.MONGODB_URI,
+
+  CLERK_PUBLISHABLE_KEY:
+    process.env.CLERK_PUBLISHABLE_KEY,
+
+  CLERK_SECRET_KEY:
+    process.env.CLERK_SECRET_KEY,
 };

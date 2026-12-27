@@ -2,7 +2,10 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const requiredVariables = ["FRONTEND_URL"];
+const requiredVariables = [
+  "FRONTEND_URL",
+  "MONGODB_URI",
+];
 
 for (const variable of requiredVariables) {
   if (!process.env[variable]) {
@@ -24,8 +27,7 @@ const allowedOrigins = process.env.FRONTEND_URL
 
 export const env = {
   PORT: port,
-
   NODE_ENV: process.env.NODE_ENV || "development",
-
   ALLOWED_ORIGINS: allowedOrigins,
+  MONGODB_URI: process.env.MONGODB_URI,
 };

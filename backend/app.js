@@ -7,26 +7,28 @@ import { clerkMiddleware } from "@clerk/express";
 
 import { env } from "./config/env.js";
 
+// Route imports
 import healthRoutes from "./routes/healthRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
+import uploadRoutes from "./routes/uploadRoutes.js";
 
+// Error middleware
 import {
   notFound,
   errorHandler,
 } from "./middleware/errorMiddleware.js";
 
+// Initialize Express
 const app = express();
 
 // Security
-
 app.disable("x-powered-by");
 
 app.use(helmet());
 
-// CORS
-
+// CORS configuration
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -60,15 +62,12 @@ app.use(
 );
 
 // Logging
-
 app.use(morgan("dev"));
 
 // JSON parser
-
 app.use(express.json({ limit: "1mb" }));
 
 // Root API
-
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -78,11 +77,9 @@ app.get("/", (req, res) => {
 });
 
 // Health APIs
-
 app.use("/api/health", healthRoutes);
 
 // User APIs
-
 app.use(
   "/api/users",
 
@@ -96,15 +93,15 @@ app.use(
 );
 
 // Product APIs
-
 app.use("/api/products", productRoutes);
 
 // Category APIs
-
 app.use("/api/categories", categoryRoutes);
 
-// Error handling
+// Cloudinary Upload APIs
+app.use("/api/uploads", uploadRoutes);
 
+// Error handling — always keep these at the end
 app.use(notFound);
 
 app.use(errorHandler);

@@ -29,6 +29,7 @@ const allowedOrigins = process.env.FRONTEND_URL
 
 export const env = {
   PORT: port,
+
   NODE_ENV: process.env.NODE_ENV || "development",
 
   ALLOWED_ORIGINS: allowedOrigins,
@@ -40,4 +41,13 @@ export const env = {
 
   CLERK_SECRET_KEY:
     process.env.CLERK_SECRET_KEY,
+
+  CLOUDINARY_CLOUD_NAME:
+    process.env.CLOUDINARY_CLOUD_NAME,
+
+  CLOUDINARY_API_KEY:
+    process.env.CLOUDINARY_API_KEY,
+
+  CLOUDINARY_API_SECRET:
+    process.env.CLOUDINARY_API_SECRET,
 };

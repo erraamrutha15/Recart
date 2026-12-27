@@ -1,0 +1,32 @@
+{
+  "dependencies": {
+    "@clerk/express": "^2.1.112",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
+    "cloudinary": "^2.12.1",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "mongoose": "^9.13.6",
+    "morgan": "^1.12.1",
+    "pusher": "^5.3.4",
+    "razorpay": "^2.9.9",
+    "svix": "^2.11.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
+  },
+  "name": "recart-backend",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  }
+}

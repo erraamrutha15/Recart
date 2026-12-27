@@ -104,14 +104,21 @@ const userSchema = new mongoose.Schema(
     },
 
     addresses: {
-      type: [addressSchema],
-      default: [],
-    },
+  type: [addressSchema],
+  default: [],
+},
 
-    isActive: {
-      type: Boolean,
-      default: true,
-    },
+addressVersion: {
+  type: Number,
+  default: 0,
+  min: 0,
+  select: false,
+},
+
+isActive: {
+  type: Boolean,
+  default: true,
+},
   },
 
   {

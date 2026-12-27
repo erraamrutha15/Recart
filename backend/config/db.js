@@ -1,5 +1,8 @@
 import mongoose from "mongoose";
+
 import { env } from "./env.js";
+
+// Reuse MongoDB connections
 
 let cached = globalThis.mongooseCache;
 
@@ -11,6 +14,8 @@ if (!cached) {
 }
 
 export const connectDB = async () => {
+  // Reuse existing connection
+
   if (
     cached.connection &&
     mongoose.connection.readyState === 1
@@ -18,23 +23,41 @@ export const connectDB = async () => {
     return cached.connection;
   }
 
+  // Create connection only if required
+
   if (!cached.promise) {
-    cached.promise = mongoose.connect(env.MONGODB_URI, {
-      maxPoolSize: 5,
-      minPoolSize: 0,
-      serverSelectionTimeoutMS: 10000,
-      bufferCommands: false,
-    });
+    cached.promise = mongoose.connect(
+      env.MONGODB_URI,
+
+      {
+        maxPoolSize: 5,
+
+        minPoolSize: 0,
+
+        serverSelectionTimeoutMS: 10000,
+
+        bufferCommands: false,
+
+        autoIndex: !env.IS_PRODUCTION,
+      }
+    );
   }
 
+  const pendingConnection = cached.promise;
+
   try {
-    cached.connection = await cached.promise;
+    const connection =
+      await pendingConnection;
 
-    console.log("MongoDB connected successfully");
+    cached.connection = connection;
 
-    return cached.connection;
+    return connection;
   } catch (error) {
-    cached.connection = null;
+    if (
+      cached.promise === pendingConnection
+    ) {
+      cached.connection = null;
+    }
 
     console.error(
       "MongoDB connection failed:",
@@ -43,6 +66,10 @@ export const connectDB = async () => {
 
     throw error;
   } finally {
-    cached.promise = null;
+    if (
+      cached.promise === pendingConnection
+    ) {
+      cached.promise = null;
+    }
   }
 };

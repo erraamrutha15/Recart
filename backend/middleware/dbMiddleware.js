@@ -1,16 +1,27 @@
-import { connectDB } from "../config/db.js";
+import {
+  connectDB,
+} from "../config/db.js";
 
-export const requireDB = async (req, res, next) => {
+export const requireDB = async (
+  req,
+  res,
+  next
+) => {
   try {
     await connectDB();
-    next();
+
+    return next();
   } catch (error) {
-    const dbError = new Error(
-      "Database temporarily unavailable"
+    console.error(
+      "Database unavailable:",
+      error.name
     );
 
-    dbError.statusCode = 503;
+    return res.status(503).json({
+      success: false,
 
-    next(dbError);
+      message:
+        "Database temporarily unavailable. Please try again.",
+    });
   }
 };

@@ -59,8 +59,7 @@ const productSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
-      max: 10000,
-      validate: Number.isInteger,
+      validate: Number.isSafeInteger,
     },
 
     images: {
@@ -89,6 +88,44 @@ const productSchema = new mongoose.Schema(
       enum: ["active", "archived"],
       default: "active",
     },
+
+    // Product reservation for accepted offers
+
+    reservation: {
+      type: new mongoose.Schema(
+        {
+          offerId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Offer",
+            required: true,
+          },
+
+          buyerId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+          },
+
+          amountPaise: {
+            type: Number,
+            required: true,
+            min: 1,
+            validate: Number.isSafeInteger,
+          },
+
+          expiresAt: {
+            type: Date,
+            required: true,
+          },
+        },
+        {
+          _id: false,
+        }
+      ),
+
+      default: undefined,
+      select: false,
+    },
   },
 
   {
@@ -99,11 +136,15 @@ const productSchema = new mongoose.Schema(
 
 // Database indexes
 
+// Product search
+
 productSchema.index({
   name: "text",
   description: "text",
   brand: "text",
 });
+
+// Product filtering
 
 productSchema.index({
   type: 1,
@@ -111,16 +152,28 @@ productSchema.index({
   pricePaise: 1,
 });
 
+// Category-based filtering
+
 productSchema.index({
   categoryId: 1,
   status: 1,
   createdAt: -1,
 });
 
+// Seller listings
+
 productSchema.index({
   sellerId: 1,
   createdAt: -1,
 });
+
+// Reservation lookup
+
+productSchema.index({
+  "reservation.expiresAt": 1,
+});
+
+// Prevent model recompilation
 
 const Product =
   mongoose.models.Product ||

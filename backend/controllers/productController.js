@@ -4,7 +4,9 @@ import Product from "../models/Product.js";
 import Category from "../models/Category.js";
 
 import { ApiError } from "../utils/ApiError.js";
-
+import {
+  unreservedProductFilter,
+} from "../services/offerService.js";
 import {
   productQuerySchema,
 } from "../validators/productValidator.js";
